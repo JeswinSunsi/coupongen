@@ -301,6 +301,143 @@ function enableDownloadButton() {
             
             checkBtn.onclick = generateAndDownloadCoupon;
         }
+        function generateAndDownloadCoupon() {
+    const canvas = document.getElementById('couponCanvas');
+    const ctx = canvas.getContext('2d');
+    const W = canvas.width;
+    const H = canvas.height;
+
+    const name = localStorage.getItem('msouq_user_name') || "Valued Customer";
+
+    const letters = "ABCDEFGHIJKLMNOPQRSTUVWXYZ";
+    const numbers = "0123456789";
+    let uniqueCode = "";
+    for (let i = 0; i < 2; i++) uniqueCode += letters.charAt(Math.floor(Math.random() * letters.length));
+    for (let i = 0; i < 3; i++) uniqueCode += numbers.charAt(Math.floor(Math.random() * numbers.length));
+
+    const logo = new Image();
+    logo.src = 'msouqsquare.png'; 
+
+    logo.onload = function() {
+        const grd = ctx.createRadialGradient(W / 2, 0, 50, W / 2, H / 2, W);
+        grd.addColorStop(0, "#1e40af"); 
+        grd.addColorStop(0.6, "#0f172a");
+        grd.addColorStop(1, "#020617"); 
+        ctx.fillStyle = grd;
+        ctx.fillRect(0, 0, W, H);
+
+        ctx.fillStyle = "rgba(255,255,255,0.03)";
+        for (let i = 0; i < W; i += 20) {
+            for (let j = 0; j < H; j += 20) {
+                ctx.beginPath();
+                ctx.arc(i, j, 1, 0, Math.PI * 2);
+                ctx.fill();
+            }
+        }
+
+        ctx.drawImage(logo, 40, 40, 60, 60);
+
+
+        const textStartX = 120;
+
+        ctx.fillStyle = "#ffffff";
+        ctx.font = "900 36px Inter, system-ui, sans-serif";
+        ctx.shadowColor = "rgba(0,0,0,0.5)";
+        ctx.shadowBlur = 5;
+        ctx.fillText("MSOUQ", textStartX, 75);
+        ctx.shadowBlur = 0; 
+
+        ctx.font = "400 18px Inter, system-ui, sans-serif";
+        ctx.fillStyle = "#94a3b8"; 
+        ctx.fillText("Exclusive Student Gift", textStartX, 105);
+
+        const boxX = textStartX;
+        const boxY = 140;
+        const boxW = 320;
+        const boxH = 85;
+
+        ctx.shadowColor = "rgba(59, 130, 246, 0.5)"; 
+        ctx.shadowBlur = 15;
+        ctx.fillStyle = "rgba(255,255,255,0.12)";
+        
+        ctx.beginPath();
+        if (ctx.roundRect) {
+            ctx.roundRect(boxX, boxY, boxW, boxH, 16);
+        } else {
+            ctx.rect(boxX, boxY, boxW, boxH);
+        }
+        ctx.fill();
+        ctx.shadowBlur = 0; 
+
+        ctx.textAlign = "center"; 
+        ctx.fillStyle = "#ffffff";
+        ctx.font = "bold 48px monospace";
+        ctx.fillText(uniqueCode, boxX + (boxW / 2), boxY + 58);
+        ctx.textAlign = "left"; 
+
+        ctx.fillStyle = "#64748b";
+        ctx.font = "500 14px Inter, system-ui, sans-serif";
+        ctx.fillText(`Issued to: ${name}`, textStartX, 265);
+        ctx.fillText(`Valid until: Dec 31, 2025`, textStartX + 200, 265);
+
+
+        const cutoutRadius = 40;
+        const rightEdgeX = W;
+        const centerY = H / 2;
+
+        ctx.beginPath();
+        ctx.setLineDash([8, 8]); 
+        ctx.strokeStyle = "rgba(255,255,255,0.2)";
+        ctx.lineWidth = 2;
+        ctx.moveTo(rightEdgeX - cutoutRadius, 0);
+        ctx.lineTo(rightEdgeX - cutoutRadius, centerY - cutoutRadius + 5);
+        ctx.moveTo(rightEdgeX - cutoutRadius, centerY + cutoutRadius - 5);
+        ctx.lineTo(rightEdgeX - cutoutRadius, H);
+        ctx.stroke();
+        ctx.setLineDash([]); 
+
+        ctx.globalCompositeOperation = 'destination-out';
+        ctx.beginPath();
+        ctx.arc(rightEdgeX, centerY, cutoutRadius, 0, 2 * Math.PI);
+        ctx.fill();
+        ctx.globalCompositeOperation = 'source-over';
+
+        ctx.beginPath();
+        ctx.arc(rightEdgeX, centerY, cutoutRadius, 0, 2 * Math.PI);
+        ctx.strokeStyle = "rgba(255,255,255,0.1)";
+        ctx.lineWidth = 3;
+        ctx.stroke();
+
+
+        try {
+            setTimeout(() => {
+                const link = document.createElement('a');
+                link.download = `MSOUQ-Gift-${uniqueCode}.png`;
+                link.href = canvas.toDataURL('image/png', 1.0);
+                document.body.appendChild(link);
+                link.click();
+                document.body.removeChild(link);
+
+                if (typeof btnText !== 'undefined' && typeof checkBtn !== 'undefined') {
+                    btnText.innerHTML = '<i class="fa-solid fa-check"></i> Saved to Photos';
+                    checkBtn.classList.remove('bg-blue-600', 'hover:bg-blue-500');
+                    checkBtn.classList.add('bg-green-600');
+                }
+            }, 100);
+
+        } catch (err) {
+            console.error("Download failed:", err);
+             if (typeof btnText !== 'undefined') {
+                 btnText.innerText = "Error Saving";
+             }
+        }
+    }; 
+
+    logo.onerror = function() {
+        console.error("Could not load logo image (msouq.png). Proceeding without logo.");
+        logo.onload(); 
+    };
+}
 
         if(localStorage.getItem('msouq_user_name')) {
             nameInput.value = localStorage.getItem('msouq_user_name');
