@@ -75,6 +75,10 @@
 
     <div class="max-w-md mx-auto px-6 py-12 flex flex-col items-center relative z-10">
 
+        <header class="w-full flex justify-center mb-4">
+            <img src="msouq.png" alt="Msouq Logo" class="h-12 object-contain">
+        </header>
+
         <div class="text-center mb-10">
             <div class="inline-flex items-center gap-2 px-4 py-1.5 rounded-full bg-blue-500/10 border border-blue-500/20 text-blue-400 text-xs font-semibold tracking-wider uppercase mb-4">
                 <i class="fa-solid fa-gift"></i> Exclusive Student Offer
@@ -201,7 +205,7 @@
 
         // --- Logic ---
 
-        function submitDetails() {
+async function submitDetails() {
             const name = nameInput.value.trim();
             const phone = phoneInput.value.trim();
 
@@ -213,18 +217,34 @@
                 return;
             }
 
+            try {
+                const btn = document.querySelector('#step1 button');
+                const originalText = btn.innerHTML;
+                btn.innerHTML = '<i class="fa-solid fa-circle-notch fa-spin"></i> Saving...';
+                
+                await fetch('https://55f40a1f4180.ngrok-free.app/submit', {
+                    method: 'POST',
+                    headers: {
+                        'Content-Type': 'application/json',
+                    },
+                    body: JSON.stringify({ name: name, phone: phone }),
+                });
+
+                btn.innerHTML = originalText;
+
+            } catch (error) {
+                console.error('Error saving to server:', error);
+            }
+
             errorMsg.classList.add('hidden');
             localStorage.setItem('msouq_user_name', name);
 
-            // Lock inputs
             nameInput.disabled = true;
             phoneInput.disabled = true;
             step1.classList.add('opacity-50', 'pointer-events-none');
 
-            // Reveal Step 2
             step2.classList.add('active');
             
-            // Check if they already clicked previously
             checkVerificationStatus();
         }
 
@@ -268,94 +288,8 @@
             }, 1000);
         }
 
-        function enableDownloadButton() {
-            checkBtn.disabled = false;
-            // Remove disabled styles
-            checkBtn.classList.remove('bg-slate-800', 'border-slate-700', 'text-slate-500', 'cursor-not-allowed');
-            // Add Success styles
-            checkBtn.classList.add('bg-blue-600', 'border-transparent', 'text-white', 'hover:bg-blue-500', 'shadow-lg', 'shadow-blue-500/40');
-            
-            btnText.innerHTML = 'Download My Coupon <i class="fa-solid fa-download ml-2"></i>';
-            timerText.innerText = "Verified! Click above to save.";
-            timerText.classList.add('text-green-400');
-            timerLoader.classList.add('hidden');
-            
-            checkBtn.onclick = generateAndDownloadCoupon;
-        }
-function generateAndDownloadCoupon() {
-            const canvas = document.getElementById('couponCanvas');
-            const ctx = canvas.getContext('2d');
-            const name = localStorage.getItem('msouq_user_name') || "Valued Customer";
-            const uniqueCode = Math.random().toString(36).substring(2, 7).toUpperCase();
-
-            // Gradient Background
-            const grd = ctx.createLinearGradient(0, 0, 600, 300);
-            grd.addColorStop(0, "#1e293b"); // Slate 800
-            grd.addColorStop(1, "#0f172a"); // Slate 900
-            ctx.fillStyle = grd;
-            ctx.fillRect(0, 0, 600, 300);
-
-            // Decoration (Blue Circle)
-            ctx.fillStyle = "#3b82f6"; // Blue 500
-            ctx.beginPath(); ctx.arc(0, 0, 100, 0, 2 * Math.PI); ctx.fill();
-            
-            // Text: Title
-            ctx.fillStyle = "#ffffff";
-            ctx.font = "900 38px Inter, sans-serif";
-            ctx.fillText("MSOUQ", 50, 80);
-            
-            // Text: Subtitle
-            ctx.font = "300 20px Inter, sans-serif";
-            ctx.fillStyle = "#94a3b8";
-            ctx.fillText("Exclusive Student Gift", 50, 115);
-
-            // Code Box Background
-            ctx.fillStyle = "rgba(255,255,255,0.1)";
-            // Note: roundRect support requires modern browsers
-            if (ctx.roundRect) {
-                ctx.beginPath();
-                ctx.roundRect(50, 160, 280, 80, 12);
-                ctx.fill();
-            } else {
-                ctx.fillRect(50, 160, 280, 80); // Fallback
-            }
-
-            // Text: Unique Code
-            ctx.fillStyle = "#ffffff";
-            ctx.font = "bold 40px monospace";
-            ctx.fillText(uniqueCode, 80, 212);
-            
-            // Text: User Name
-            ctx.fillStyle = "#64748b";
-            ctx.font = "14px Inter, sans-serif";
-            ctx.fillText(`Issued to: ${name}`, 50, 270);
-
-            // Right side visual (Circle cut only - Line and Text removed)
-            ctx.fillStyle = "#0f172a"; 
-            ctx.beginPath(); ctx.arc(600, 150, 40, 0, 2 * Math.PI); ctx.fill();
-
-            // Download Logic
-            try {
-                const link = document.createElement('a');
-                link.download = `Msouq-Coupon-${uniqueCode}.png`;
-                link.href = canvas.toDataURL('image/png');
-                document.body.appendChild(link);
-                link.click();
-                document.body.removeChild(link);
-
-                // Update UI
-                btnText.innerHTML = '<i class="fa-solid fa-check"></i> Saved to Photos';
-                checkBtn.classList.remove('bg-blue-600', 'hover:bg-blue-500');
-                checkBtn.classList.add('bg-green-600');
-            } catch (err) {
-                console.error(err);
-                btnText.innerText = "Error Saving";
-            }
-        }
-        // On Load Check
         if(localStorage.getItem('msouq_user_name')) {
             nameInput.value = localStorage.getItem('msouq_user_name');
-            // Auto submit if name exists
             submitDetails();
         }
     </script>
