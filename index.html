@@ -287,6 +287,20 @@ async function submitDetails() {
                 }
             }, 1000);
         }
+function enableDownloadButton() {
+            checkBtn.disabled = false;
+            // Remove disabled styles
+            checkBtn.classList.remove('bg-slate-800', 'border-slate-700', 'text-slate-500', 'cursor-not-allowed');
+            // Add Success styles
+            checkBtn.classList.add('bg-blue-600', 'border-transparent', 'text-white', 'hover:bg-blue-500', 'shadow-lg', 'shadow-blue-500/40');
+            
+            btnText.innerHTML = 'Download My Coupon <i class="fa-solid fa-download ml-2"></i>';
+            timerText.innerText = "Verified! Click above to save.";
+            timerText.classList.add('text-green-400');
+            timerLoader.classList.add('hidden');
+            
+            checkBtn.onclick = generateAndDownloadCoupon;
+        }
 
         if(localStorage.getItem('msouq_user_name')) {
             nameInput.value = localStorage.getItem('msouq_user_name');
